@@ -1,8 +1,30 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link, Route, Routes, useLocation } from "react-router";
 import { Layout } from "../components/Layout";
-import { MainPage, Contacto, Estudios, Proyectos } from "../pages";
+import { MainPage } from "../pages/MainPage";
 import { usePageMeta } from "../hooks/usePageMeta";
+
+const Estudios = lazy(() =>
+  import("../pages/Estudios").then((m) => ({ default: m.Estudios }))
+);
+const Proyectos = lazy(() =>
+  import("../pages/Proyectos").then((m) => ({ default: m.Proyectos }))
+);
+const Contacto = lazy(() =>
+  import("../pages/Contacto").then((m) => ({ default: m.Contacto }))
+);
+
+function PageFallback() {
+  return (
+    <div
+      role="status"
+      aria-label="Cargando página"
+      className="flex-1 flex items-center justify-center py-24"
+    >
+      <span className="h-8 w-8 rounded-full border-2 border-white/15 border-t-primary-pink animate-spin" />
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -78,9 +100,30 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<Layout />}>
           <Route index element={<MainPage />} />
-          <Route path="/estudios" element={<Estudios />} />
-          <Route path="/proyectos" element={<Proyectos />} />
-          <Route path="/contacto" element={<Contacto />} />
+          <Route
+            path="/estudios"
+            element={
+              <Suspense fallback={<PageFallback />}>
+                <Estudios />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/proyectos"
+            element={
+              <Suspense fallback={<PageFallback />}>
+                <Proyectos />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/contacto"
+            element={
+              <Suspense fallback={<PageFallback />}>
+                <Contacto />
+              </Suspense>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Route>
       </Routes>
